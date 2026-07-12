@@ -1,0 +1,310 @@
+/* Floating "beer bubble" feature picker — GPU-friendly CSS animations only. */
+
+.field {
+  /* Shared height used by both the layout and the rise keyframe distance. */
+  --field-h: clamp(430px, 66vh, 760px);
+  position: relative;
+  width: 100%;
+  height: var(--field-h);
+  overflow: hidden;
+}
+
+/* ---- Decorative carbonation (non-interactive) ---- */
+.deco {
+  position: absolute;
+  bottom: -30px;
+  left: var(--lane);
+  width: var(--size);
+  height: var(--size);
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 35% 30%,
+    rgba(255, 255, 255, 0.55),
+    rgba(255, 200, 67, 0.18) 60%,
+    rgba(245, 166, 35, 0.05) 100%
+  );
+  pointer-events: none;
+  opacity: 0;
+  will-change: transform, opacity;
+  animation: driftUp var(--dur) linear var(--delay) infinite;
+}
+
+/* ---- Feature bubbles ---- */
+.riser {
+  position: absolute;
+  top: 100%;
+  left: var(--lane);
+  width: var(--d);
+  height: var(--d);
+  margin-left: calc(var(--d) / -2);
+  will-change: transform;
+  animation: rise var(--rise-dur) linear var(--rise-delay) infinite;
+}
+
+.swayer {
+  width: 100%;
+  height: 100%;
+  will-change: transform;
+  animation: sway var(--sway-dur) ease-in-out var(--sway-delay, 0s) infinite alternate;
+}
+
+/* Pause an individual bubble's drift while it's being aimed at. */
+.riser:hover,
+.riser:focus-within {
+  animation-play-state: paused;
+}
+.riser:hover .swayer,
+.riser:focus-within .swayer {
+  animation-play-state: paused;
+}
+
+.bubbleBtn {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  padding: 0.4rem;
+  border-radius: 50%;
+  border: 1px solid rgba(255, 200, 67, 0.45);
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 0.15rem;
+  text-align: center;
+  color: #fff;
+  transform: scale(var(--scale, 1));
+  transition: transform 0.2s ease, box-shadow 0.2s ease;
+  background: radial-gradient(
+    circle at 32% 26%,
+    rgba(255, 255, 255, 0.5),
+    rgba(255, 255, 255, 0.1) 30%,
+    rgba(245, 166, 35, 0.14) 58%,
+    rgba(245, 166, 35, 0.04) 100%
+  );
+  box-shadow:
+    inset 0 0 18px rgba(255, 200, 67, 0.25),
+    inset 0 -6px 14px rgba(0, 0, 0, 0.25),
+    0 6px 20px rgba(0, 0, 0, 0.4);
+  -webkit-backdrop-filter: blur(3px);
+  backdrop-filter: blur(3px);
+}
+
+/* Inner highlight spot, like a real bubble. */
+.bubbleBtn::before {
+  content: "";
+  position: absolute;
+  top: 14%;
+  left: 20%;
+  width: 26%;
+  height: 20%;
+  border-radius: 50%;
+  background: radial-gradient(
+    circle at 40% 40%,
+    rgba(255, 255, 255, 0.85),
+    rgba(255, 255, 255, 0) 70%
+  );
+  pointer-events: none;
+}
+
+/* Ring-burst that fires on a pop. */
+.bubbleBtn::after {
+  content: "";
+  position: absolute;
+  inset: -2px;
+  border-radius: 50%;
+  border: 2px solid rgba(255, 200, 67, 0.9);
+  opacity: 0;
+  pointer-events: none;
+}
+
+.bubbleBtn:hover {
+  transform: scale(calc(var(--scale, 1) + 0.12));
+}
+
+.bubbleBtn:focus-visible {
+  outline: none;
+  box-shadow:
+    0 0 0 4px rgba(255, 200, 67, 0.65),
+    0 6px 20px rgba(0, 0, 0, 0.4);
+}
+
+.emoji {
+  font-size: clamp(1.5rem, 5.5vw, 2.4rem);
+  line-height: 1;
+}
+
+.title {
+  font-size: clamp(0.56rem, 2.5vw, 0.8rem);
+  font-weight: 700;
+  line-height: 1.05;
+  max-width: 92%;
+  text-shadow: 0 1px 3px rgba(0, 0, 0, 0.6);
+}
+
+/* ---- Selected state ---- */
+.selected {
+  border-color: rgba(255, 224, 160, 0.9);
+  background: radial-gradient(
+    circle at 32% 26%,
+    #ffe9bf,
+    #ffc843 32%,
+    #f5a623 72%,
+    #d98a12 100%
+  );
+  color: #3a2400;
+  box-shadow:
+    inset 0 0 20px rgba(255, 255, 255, 0.45),
+    0 0 26px rgba(255, 200, 67, 0.75),
+    0 6px 22px rgba(0, 0, 0, 0.45);
+}
+.selected .title {
+  text-shadow: none;
+}
+.selected:hover {
+  transform: scale(calc(var(--scale, 1) + 0.12));
+}
+
+.check {
+  position: absolute;
+  top: 6%;
+  right: 8%;
+  width: clamp(20px, 5vw, 28px);
+  height: clamp(20px, 5vw, 28px);
+  border-radius: 50%;
+  background: #1b1206;
+  color: #ffc843;
+  font-size: clamp(0.7rem, 2.6vw, 0.95rem);
+  font-weight: 800;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
+}
+
+/* ---- Pop feedback ---- */
+.popping {
+  animation: pop 0.42s ease-out;
+}
+.popping::after {
+  animation: ring 0.5s ease-out;
+}
+
+/* ---- Cheers confirmation ---- */
+.cheers {
+  animation: fadeInUp 0.6s ease-out both;
+}
+
+/* ---- Keyframes ---- */
+@keyframes rise {
+  from {
+    transform: translateY(0);
+  }
+  to {
+    transform: translateY(calc(-1 * (var(--field-h) + var(--d) + 40px)));
+  }
+}
+
+@keyframes sway {
+  from {
+    transform: translateX(calc(-1 * var(--sway)));
+  }
+  to {
+    transform: translateX(var(--sway));
+  }
+}
+
+@keyframes driftUp {
+  0% {
+    transform: translateY(0) translateX(0);
+    opacity: 0;
+  }
+  12% {
+    opacity: var(--op, 0.4);
+  }
+  88% {
+    opacity: var(--op, 0.4);
+  }
+  100% {
+    transform: translateY(calc(-1 * (var(--field-h) + 60px))) translateX(var(--drift, 0px));
+    opacity: 0;
+  }
+}
+
+@keyframes pop {
+  0% {
+    transform: scale(var(--scale, 1));
+  }
+  40% {
+    transform: scale(calc(var(--scale, 1) + 0.22));
+  }
+  70% {
+    transform: scale(calc(var(--scale, 1) - 0.04));
+  }
+  100% {
+    transform: scale(var(--scale, 1));
+  }
+}
+
+@keyframes ring {
+  0% {
+    opacity: 0.9;
+    transform: scale(0.9);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.6);
+  }
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+/* ---- Reduced motion: static, comfortable grid; interactions intact ---- */
+@media (prefers-reduced-motion: reduce) {
+  .field {
+    display: flex;
+    flex-wrap: wrap;
+    align-content: center;
+    justify-content: center;
+    gap: clamp(0.75rem, 3vw, 1.5rem);
+    height: auto;
+    min-height: 0;
+    padding: 1.5rem 0.5rem;
+    overflow: visible;
+  }
+  .riser {
+    position: static;
+    margin: 0;
+    transform: none;
+    animation: none;
+  }
+  .swayer {
+    transform: none;
+    animation: none;
+  }
+  .bubbleBtn {
+    transform: scale(1);
+  }
+  .bubbleBtn:hover,
+  .selected:hover {
+    transform: scale(1.06);
+  }
+  .popping {
+    animation: none;
+  }
+  .popping::after {
+    animation: none;
+  }
+  .deco {
+    display: none;
+  }
+}

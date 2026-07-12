@@ -1,0 +1,52 @@
+@import "tailwindcss";
+
+:root {
+  --background: #000000;
+  --foreground: #ffffff;
+  --gold: #f5a623;
+  --gold-bright: #ffc843;
+  --amber-deep: #b96f14;
+  --foam: #fff7e6;
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-gold: var(--gold);
+  --color-gold-bright: var(--gold-bright);
+  --color-amber-deep: var(--amber-deep);
+  --color-foam: var(--foam);
+  --font-sans: var(--font-bold);
+  --font-flowy: var(--font-flowy);
+}
+
+html {
+  background: #000;
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--background);
+  color: var(--foreground);
+  font-family: var(--font-bold), system-ui, sans-serif;
+  overflow-x: hidden;
+}
+
+/* Flowy accent font for headline flourishes */
+.font-flowy {
+  font-family: var(--font-flowy), cursive;
+}
+
+/* Bold display text that stays readable over bright beer footage */
+.text-over-beer {
+  color: #fff;
+  font-weight: 800;
+  text-shadow:
+    0 2px 24px rgba(0, 0, 0, 0.85),
+    0 0 4px rgba(0, 0, 0, 0.6);
+}
+
+::selection {
+  background: var(--gold);
+  color: #000;
+}

@@ -1,0 +1,27 @@
+[
+  {
+    "event_name": "feature_bubble_clicked",
+    "event_description": "A feature bubble was selected in the excitement picker.",
+    "file": "components/BubblePicker.tsx"
+  },
+  {
+    "event_name": "feature_bubble_unclicked",
+    "event_description": "A feature bubble was de-selected in the excitement picker.",
+    "file": "components/BubblePicker.tsx"
+  },
+  {
+    "event_name": "scroll_depth",
+    "event_description": "User reached a scroll depth milestone (25, 50, 75, or 100 percent).",
+    "file": "components/ScrollDepthTracker.tsx"
+  },
+  {
+    "event_name": "scrolled_full_content",
+    "event_description": "User scrolled to 100% of the page, indicating full content read.",
+    "file": "components/ScrollDepthTracker.tsx"
+  },
+  {
+    "event_name": "story_section_viewed",
+    "event_description": "A story section became visible during the scroll video experience.",
+    "file": "components/ScrollExperience.tsx"
+  }
+]
